@@ -93,11 +93,7 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of(
                 "http://localhost:3000",
-                "https://org-one-sandy.vercel.app",
-                "https://org-anshulsharma-11s-projects.vercel.app",
-                "https://org-git-main-anshulsharma-11s-projects.vercel.app",
-                "https://org-dd6nmbe26-anshulsharma-11s-projects.vercel.app",
-                "https://org-6ygcqc58z-anshulsharma-11s-projects.vercel.app"
+                "https://org-v3b9.vercel.app"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));   // allow Authorization header
