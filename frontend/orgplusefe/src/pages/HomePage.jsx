@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { useAuth } from '../auth/AuthContext';
+import { API_URL } from '../config/apiConfig';
 import BrandLogo from '../components/BrandLogo';
 import ThemeToggle from '../components/ThemeToggle';
 import './home.css';
@@ -18,6 +21,44 @@ const FEATURES = [
 
 export default function HomePage() {
   const [scrolled, setScrolled] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(null); // 'admin' | 'employee' | null
+  const { loginAdmin, loginEmployee } = useAuth();
+  const navigate = useNavigate();
+
+  // Passwordless demo: ask the server for a demo session, then land straight in the chosen panel
+  async function startDemo(role) {
+    if (demoLoading) return;
+    setDemoLoading(role);
+    try {
+      const res = await fetch(`${API_URL}/api/v1/auth/demo/${role}`, { method: 'POST' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.data?.token) {
+        toast.error(body.message || 'Demo is unavailable right now');
+        return;
+      }
+      if (role === 'admin') {
+        loginAdmin(body.data.token, body.data);
+        navigate('/admin', { replace: true });
+      } else {
+        loginEmployee(body.data.token, body.data);
+        navigate(`/employee/${body.data.id}`, { replace: true });
+      }
+      toast.info('You are using the demo — no sign-up needed');
+    } catch {
+      toast.error('Server unreachable — please try again');
+    } finally {
+      setDemoLoading(null);
+    }
+  }
+
+  // Close the demo chooser with Escape
+  useEffect(() => {
+    if (!demoOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setDemoOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [demoOpen]);
 
   // Sticky navbar styling
   useEffect(() => {
@@ -57,6 +98,9 @@ export default function HomePage() {
               <a href="#features">Features</a>
               <a href="#portals">Portals</a>
             </nav>
+            <button type="button" className="op-nav-demo" onClick={() => setDemoOpen(true)}>
+              <i className="bi bi-play-circle-fill"></i> Try Demo
+            </button>
             <ThemeToggle />
           </div>
         </div>
@@ -79,7 +123,7 @@ export default function HomePage() {
               the HR team and another for employees.
             </p>
 
-            {/* ★ The two login buttons ★ */}
+            {/* ★ Login buttons + passwordless demo ★ */}
             <div className="op-cta">
               <Link to="/admin/login" className="op-btn op-btn-admin">
                 <i className="bi bi-shield-lock-fill lead-ico"></i>
@@ -91,6 +135,11 @@ export default function HomePage() {
                 Employee Panel Login
                 <i className="bi bi-arrow-right arrow"></i>
               </Link>
+              <button type="button" className="op-btn op-btn-demo" onClick={() => setDemoOpen(true)}>
+                <i className="bi bi-play-circle-fill lead-ico"></i>
+                Try Demo
+                <span className="op-demo-tag">No sign-up</span>
+              </button>
             </div>
 
             <div className="op-trust">
@@ -199,6 +248,35 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── Demo chooser ─────────────────── */}
+      {demoOpen && (
+        <div className="op-modal-bg" onClick={() => setDemoOpen(false)}>
+          <div className="op-modal" role="dialog" aria-modal="true" aria-labelledby="op-demo-title"
+               onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="op-modal-x" aria-label="Close" onClick={() => setDemoOpen(false)}>
+              <i className="bi bi-x-lg"></i>
+            </button>
+            <h3 id="op-demo-title">Try the live demo</h3>
+            <p>Explore every feature instantly — no registration or password. Pick a panel:</p>
+            <div className="op-modal-grid">
+              <button type="button" className="op-demo-opt admin" disabled={!!demoLoading} onClick={() => startDemo('admin')}>
+                <i className="bi bi-shield-lock-fill"></i>
+                <b>HR Panel</b>
+                <small>Employees, leaves, payroll, projects &amp; reports</small>
+                <span>{demoLoading === 'admin' ? 'Opening…' : 'Open HR demo'} <i className="bi bi-arrow-right"></i></span>
+              </button>
+              <button type="button" className="op-demo-opt emp" disabled={!!demoLoading} onClick={() => startDemo('employee')}>
+                <i className="bi bi-person-badge-fill"></i>
+                <b>Employee Panel</b>
+                <small>Attendance, leave, payslips &amp; help requests</small>
+                <span>{demoLoading === 'employee' ? 'Opening…' : 'Open employee demo'} <i className="bi bi-arrow-right"></i></span>
+              </button>
+            </div>
+            <div className="op-modal-note">Demo data is shared and may be reset at any time.</div>
+          </div>
+        </div>
+      )}
 
       {/* ── Footer ───────────────────────── */}
       <footer className="op-footer">

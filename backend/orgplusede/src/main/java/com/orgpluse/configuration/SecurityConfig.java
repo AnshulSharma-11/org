@@ -62,7 +62,9 @@ public class SecurityConfig {
                         "/api/v1/auth/admin/login",
                         "/api/v1/auth/admin/register",
                         "/api/v1/auth/employee/login",
-                        "/api/v1/auth/employee/register"
+                        "/api/v1/auth/employee/register",
+                        "/api/v1/auth/demo/admin",
+                        "/api/v1/auth/demo/employee"
                 ).permitAll()
 
                 // ── Admin-only endpoints ──────────────────────────────────────
@@ -93,7 +95,8 @@ public class SecurityConfig {
                 "https://org-one-sandy.vercel.app",
                 "https://org-anshulsharma-11s-projects.vercel.app",
                 "https://org-git-main-anshulsharma-11s-projects.vercel.app",
-                "https://org-dd6nmbe26-anshulsharma-11s-projects.vercel.app"
+                "https://org-dd6nmbe26-anshulsharma-11s-projects.vercel.app",
+                "https://org-6ygcqc58z-anshulsharma-11s-projects.vercel.app"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));   // allow Authorization header
