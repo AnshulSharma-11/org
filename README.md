@@ -84,6 +84,7 @@ The API listens on `http://localhost:8080` (override with `PORT`).
 | `RAZORPAY_KEY_ID` | yes | Razorpay key id (payroll payments) |
 | `RAZORPAY_KEY_SECRET` | yes | Razorpay key secret |
 | `PORT` | no | Server port (default `8080`) |
+| `FRONTEND_URL` | no | Public frontend URL; the backend root redirects here |
 | `ATTENDANCE_ZONE` | no | Time zone for check-in times (default `Asia/Kolkata`) |
 | `ATTENDANCE_SHIFT_START` | no | Shift start, `HH:mm` (default `10:00`) |
 | `ATTENDANCE_GRACE_MINUTES` | no | Grace period before a check-in counts as late (default `0`) |

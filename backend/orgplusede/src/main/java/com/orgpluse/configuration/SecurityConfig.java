@@ -59,6 +59,7 @@ public class SecurityConfig {
 
                 // ── Public — no token required ────────────────────────────────
                 .requestMatchers(
+                        "/",
                         "/api/v1/auth/admin/login",
                         "/api/v1/auth/admin/register",
                         "/api/v1/auth/employee/login",
